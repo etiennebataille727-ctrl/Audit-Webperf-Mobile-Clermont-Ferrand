@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport de Performance Mobile - Ville de Clermont-Ferrand</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #C41C3E; /* Rouge Mairie */
+            --primary-light: #fef2f2;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --bg-gray: #f8fafc;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.8;
+            filter: blur(50px);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .badge-date {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        /* SCORES SECTION */
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 2rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 0.5rem;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .score-label {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .score-value {
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .score-red { color: var(--danger); }
+        .score-orange { color: var(--warning); }
+        .score-green { color: var(--success); }
+
+        /* THE CULPRITS */
+        .culprits-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .culprit-item {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .culprit-item h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .culprit-item p {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .data-tag {
+            background: var(--bg-gray);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 0.8rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--danger);
+        }
+
+        /* ACTION PLAN (TABS) */
+        .action-plan {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--bg-gray);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: 0.3s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .action-list {
+            list-style: none;
+        }
+
+        .action-list li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .action-list strong {
+            display: block;
+            color: var(--text-dark);
+            margin-bottom: 0.2rem;
+        }
+
+        .seo-alert {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 2rem 1rem; }
+            .header h1 { font-size: 1.8rem; }
+            .tabs { flex-direction: column; }
+            .tab { border-bottom: 1px solid var(--border-color); }
+            .tab.active { border-bottom: 1px solid var(--border-color); border-left: 4px solid var(--primary); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>Audit Webperf & SEO (Version Mobile)</h1>
+            <p>Analyse PageSpeed Insights - Mairie de Clermont-Ferrand</p>
+            <div class="badge-date">📅 Mars 2026 - Outil de diagnostic interne</div>
+        </header>
+
+        <p style="margin-bottom: 2rem; color: var(--text-muted); font-size: 1.1rem;">
+            <strong>À noter :</strong> Le score "Mobile" de Google est volontairement strict. Il simule un smartphone d'ancienne génération sur un réseau 4G lent. L'objectif n'est pas d'atteindre 100/100, mais d'identifier les blocages structurels (CMS) et éditoriaux (Rédacteurs).
+        </p>
+
+        <h2 class="section-title">📊 Synthèse des Tests (Échantillon de 3 pages)</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <h3>1. Page d'Accueil (La Vitrine)</h3>
+                <div class="score-row">
+                    <span class="score-label">Performance</span>
+                    <span class="score-value score-red">48 / 100</span>
+                </div>
+                <div class="score-row">
+                    <span class="score-label">Temps de charge (LCP)</span>
+                    <span class="score-value score-orange">2,1 s</span>
+                </div>
+                <div class="score-row">
+                    <span class="score-label">Poids à optimiser</span>
+                    <span class="score-value score-red">3,6 Mo</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem;">La page la plus lourde. Fortement impactée par les images grand format et les scripts tiers.</p>
+            </div>
+
+            <div class="card">
+                <h3>2. Inscriptions Scolaires (Service)</h3>
+                <div class="score-row">
+                    <span class="score-label">Performance</span>
+                    <span class="score-value score-orange">49 / 100</span>
+                </div>
+                <div class="score-row">
+                    <span class="score-label">Temps de charge (LCP)</span>
+                    <span class="score-value score-green">1,4 s</span>
+                </div>
+                <div class="score-row">
+                    <span class="score-label">Poids à optimiser</span>
+                    <span class="score-value score-green">183 Ko</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem;">Page texte légère. Le temps de chargement est excellent, prouvant que le cœur de Drupal fonctionne bien.</p>
+            </div>
+
+            <div class="card">
+                <h3>3. Article (Mois de l'égalité)</h3>
+                <div class="score-row">
+                    <span class="score-label">Performance</span>
+                    <span class="score-value score-red">40 / 100</span>
+                </div>
+                <div class="score-row">
+                    <span class="score-label">Temps de charge (LCP)</span>
+                    <span class="score-value score-green">1,4 s</span>
+                </div>
+                <div class="score-row">
+                    <span class="score-label">Poids à optimiser</span>
+                    <span class="score-value score-red">1,5 Mo</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem;">Note fortement pénalisée par une seule affiche non redimensionnée et le script d'accessibilité.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">🛑 Ce qui fait baisser le score mobile</h2>
+        <div class="culprits-container">
+            <div class="culprit-item">
+                <h4>1. Le poids des images éditoriales (Le suspect N°1)</h4>
+                <p>C'est la cause principale des ralentissements. Les rédacteurs importent des images destinées à l'impression (haute résolution) sans les compresser ni les convertir dans un format web moderne.</p>
+                <span class="data-tag">Preuve : 2A3A1496.jpg (2,4 Mo) sur l'accueil</span>
+                <span class="data-tag">Preuve : Affiche 8 Mars.jpg (1,4 Mo) sur l'article</span>
+            </div>
+
+            <div class="culprit-item">
+                <h4>2. L'embouteillage des scripts tiers (JavaScript)</h4>
+                <p>Le site fait appel à de nombreux services externes qui obligent le smartphone à "réfléchir" avant d'afficher le texte, bloquant le processeur (TBT élevé).</p>
+                <span class="data-tag">Module YouTube (Page accueil : bloque 534ms)</span>
+                <span class="data-tag">Module Calameo (Iframe page service)</span>
+                <span class="data-tag">Module Qualibooth / Axe-core (Bloque jusqu'à 1s)</span>
+            </div>
+
+            <div class="culprit-item">
+                <h4>3. Les ressources bloquantes de Drupal</h4>
+                <p>Drupal charge des fichiers CSS et des polices (TypeKit, Montserrat) qui ne sont pas toujours utilisés sur la page en cours de consultation, créant un temps de latence avant l'affichage du premier élément visuel.</p>
+                <span class="data-tag">Fichiers CSS non minifiés</span>
+                <span class="data-tag">Polices chargées sans "font-display: swap"</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">🛠️ Plan d'action & Recommandations</h2>
+        <div class="action-plan">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab(event, 'redaction')">🎯 Équipe Éditoriale (Com')</div>
+                <div class="tab" onclick="switchTab(event, 'technique')">⚙️ Équipe Technique (DSI)</div>
+            </div>
+
+            <div id="redaction" class="tab-content active">
+                <ul class="action-list">
+                    <li>
+                        <strong>Adopter le format WebP obligatoirement</strong>
+                        Ne plus uploader de fichiers .JPG ou .PNG lourds. Une affiche de 1,5 Mo en JPG ne pèsera plus que 150 Ko en WebP, sans perte de qualité visible.
+                    </li>
+                    <li>
+                        <strong>Redimensionner avant l'upload</strong>
+                        L'audit montre qu'une image de l'accueil est chargée en 1188px de large alors qu'elle n'est affichée qu'en 623px. Il faut recadrer les images à la taille exacte requise par le bloc Drupal.
+                    </li>
+                    <li>
+                        <strong>Limiter les gadgets externes</strong>
+                        Éviter d'intégrer une vidéo YouTube ou une liseuse Calameo si un simple lien ou un bouton suffit. Cela allège drastiquement la page sur mobile.
+                    </li>
+                </ul>
+                <div class="seo-alert">
+                    <strong>💡 Victoire Rapide SEO (Quick Win) :</strong> L'audit révèle que les pages n'ont pas de balise <em>Meta Description</em> (le texte de résumé pour Google). Les remplir dans l'onglet SEO de Drupal augmentera immédiatement l'attractivité du site dans les résultats de recherche. L'IA peut vous aider à les rédiger !
+                </div>
+            </div>
+
+            <div id="technique" class="tab-content">
+                <ul class="action-list">
+                    <li>
+                        <strong>Activer / Forcer le Lazy Loading sur Drupal</strong>
+                        S'assurer que toutes les images insérées via les champs médias ou l'éditeur WYSIWYG possèdent l'attribut <code>loading="lazy"</code> pour ne charger que les images visibles à l'écran.
+                    </li>
+                    <li>
+                        <strong>Optimiser les Image Styles (Drupal)</strong>
+                        Configurer les <em>Responsive Image Styles</em> de Drupal pour qu'il génère automatiquement des déclinaisons WebP aux bonnes dimensions, selon la taille de l'écran (mobile vs desktop).
+                    </li>
+                    <li>
+                        <strong>Gérer l'exécution de Qualibooth et YouTube</strong>
+                        Différer le chargement des scripts non critiques (comme l'audit d'accessibilité embarqué ou les iframes) pour qu'ils ne bloquent pas le rendu initial du Thread Principal (Main Thread).
+                    </li>
+                    <li>
+                        <strong>Polices de caractères (Font-Display)</strong>
+                        Ajouter <code>font-display: swap;</code> aux déclarations CSS des polices (Montserrat, TypeKit) pour que le texte s'affiche immédiatement avec une police système en attendant le chargement de la police officielle.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(evt, tabName) {
+            let i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("tab");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>
